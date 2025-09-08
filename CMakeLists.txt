@@ -3,12 +3,19 @@ project(SFML-Test VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $(CMAKE_BINARY_DIR)/bin)
 
+include(FetchContent)
 
-set(SFML_ROOT "C:/SFML-3.0.0")
-set(SFML_DIR "${SFML_ROOT}/lib/cmake/SFML")
+FetchContent_Declare(SFML
+	GIT_REPOSITORY https://github.com/SFML/SFML.git
+	GIT_TAG 3.0.1
+	GIT_SHALLOW ON
+	EXCLUDE_FROM_ALL
+	SYSTEM
+)
 
-find_package(SFML REQUIRED COMPONENTS graphics window system)
+FetchContent_MakeAvailable(SFML)
 
 file(GLOB_RECURSE SOURCES source/*.cpp)
 file(GLOB_RECURSE HEADERS source/Include/*.h source/Include/*.hpp)
@@ -16,9 +23,9 @@ file(GLOB_RECURSE HEADERS source/Include/*.h source/Include/*.hpp)
 add_executable(SFML-Test ${SOURCES} ${HEADERS})
 
 target_link_libraries(SFML-Test PRIVATE 
-    sfml-graphics
-    sfml-window
-    sfml-system
+    SFML::Graphics
+    SFML::Window
+    SFML::System
 )
 
 if(MSVC)
@@ -31,48 +38,6 @@ target_include_directories(SFML-Test PRIVATE
     ${SFML_INCLUDE_DIR}
     source/Include
 )
-
-set(SFML_BIN_DIR "${SFML_ROOT}/bin")
-
-if(WIN32)
-    # Debug
-    add_custom_command(TARGET SFML-Test POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${SFML_BIN_DIR}/sfml-graphics-d-2.dll"
-            $<TARGET_FILE_DIR:SFML-Test>
-    )
-    
-    add_custom_command(TARGET SFML-Test POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${SFML_BIN_DIR}/sfml-window-d-2.dll"
-            $<TARGET_FILE_DIR:SFML-Test>
-    )
-    
-    add_custom_command(TARGET SFML-Test POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${SFML_BIN_DIR}/sfml-system-d-2.dll"
-            $<TARGET_FILE_DIR:SFML-Test>
-    )
-    
-    #Release
-    add_custom_command(TARGET SFML-Test POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${SFML_BIN_DIR}/sfml-graphics-2.dll"
-            $<TARGET_FILE_DIR:SFML-Test>
-    )
-    
-    add_custom_command(TARGET SFML-Test POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${SFML_BIN_DIR}/sfml-window-2.dll"
-            $<TARGET_FILE_DIR:SFML-Test>
-    )
-    
-    add_custom_command(TARGET SFML-Test POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${SFML_BIN_DIR}/sfml-system-2.dll"
-            $<TARGET_FILE_DIR:SFML-Test>
-    )
-endif()
 
 add_custom_command(TARGET SFML-Test POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

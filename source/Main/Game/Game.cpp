@@ -6,7 +6,7 @@
 #include "Input.h"
 
 void Game::gameLoad() {
-    sf::RenderWindow window(sf::VideoMode(1024, 768), "2-d platform");
+    sf::RenderWindow window(sf::VideoMode({ 1024u, 768u }), "2-d platform");
     window.setFramerateLimit(60);
 
     loadTexture();
@@ -19,10 +19,9 @@ void Game::gameLoad() {
     while (window.isOpen())
     {
         deltatime = 0.016f;
-        sf::Event event;
-        while (window.pollEvent(event))
+        while (const std::optional event = window.pollEvent())
         {
-            if (event.type == sf::Event::Closed)
+            if (event->is<sf::Event::Closed>())
                 window.close();
         }
         input.update();

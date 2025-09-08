@@ -30,7 +30,7 @@ public:
 	bool getEnable() const { return isEnabled; }
 	void setEnable(bool newEnabled) { isEnabled = newEnabled; }
 
-	sf::Shape* getShape() const { return shape.get(); }
+	sf::Vector2f getSize() const { }
 
 	void setTexture(const sf::Texture& texture) { 
 		sf::Vector2u textureSize = texture.getSize();
@@ -42,14 +42,14 @@ public:
 
 		if (auto circle = dynamic_cast<sf::CircleShape*>(shape.get())) {
 			circle->setRadius(static_cast<float>(textureSize.x) / 2.f);
-			circle->setOrigin(static_cast<float>(textureSize.x) / 2.f, static_cast<float>(textureSize.y) / 2.f);
+			circle->setOrigin({ static_cast<float>(textureSize.x) / 2.f, static_cast<float>(textureSize.y) / 2.f });
 		}
 
 		if (auto convex = dynamic_cast<sf::ConvexShape*>(shape.get()))
 		{
 			
 			sf::FloatRect bounds = convex->getLocalBounds();
-			convex->setScale(static_cast<float>(textureSize.x) / bounds.width, static_cast<float>(textureSize.y) / bounds.height);
+			convex->setScale({ static_cast<float>(textureSize.x) / bounds.size.x, static_cast<float>(textureSize.y) / bounds.size.y });
 		}
 	}
 	sf::Texture getSprite() { return GOSprite; }
@@ -66,13 +66,13 @@ public:
 		if (auto circle = dynamic_cast<sf::CircleShape*>(shape.get()))
 		{
 			circle->setRadius(size.x / 2);
-			circle->setOrigin(circle->getRadius(), circle->getRadius());
+			circle->setOrigin({ static_cast<float>(circle->getRadius()), static_cast<float>(circle->getRadius()) });
 		}
 
 		if (auto convex = dynamic_cast<sf::ConvexShape*>(shape.get()))
 		{
 			sf::FloatRect bounds = convex->getGlobalBounds();
-			convex->setScale(size.x / bounds.width, size.y / bounds.height);
+			convex->setScale({ size.x / bounds.size.x, size.y / bounds.size.y });
 		}
 
 
