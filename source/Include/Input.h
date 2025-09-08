@@ -1,14 +1,14 @@
 //Input.h
 #pragma once
-#include <sfml/Graphics.hpp>
+#include <SFML/Window/Keyboard.hpp>
 class Input
 {
 public:
 	void update(){
-		isAKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A);
-		isDKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D);
-		isSpaceKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Space);
-		isShiftKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::LShift);
+		isAKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
+		isDKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
+		isSpaceKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
+		isShiftKeyPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift);
 		//isRestartKeyPressed = sf::Event::KeyPressed;
 	}
 

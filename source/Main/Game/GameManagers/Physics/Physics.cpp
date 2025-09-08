@@ -6,13 +6,13 @@
 bool Physics::computeCollision(const sf::FloatRect& a, const sf::FloatRect& b,
     const sf::Vector2f& velocity, sf::Vector2f& correction)
 {
-    if (!a.intersects(b))
+    if (!a.findIntersection(b))
         return false;
 
-    float dx1 = (b.left + b.width) - a.left;
-    float dx2 = (a.left + a.width) - b.left;
-    float dy1 = (b.top + b.height) - a.top;
-    float dy2 = (a.top + a.height) - b.top;
+    float dx1 = (b.position.x + b.size.x) - a.position.x;
+    float dx2 = (a.position.x + a.size.x) - b.position.x;
+    float dy1 = (b.position.y + b.size.y) - a.position.y;
+    float dy2 = (a.position.y + a.size.y) - b.position.y;
 
     float minX = std::min(dx1, dx2);
     float minY = std::min(dy1, dy2);
