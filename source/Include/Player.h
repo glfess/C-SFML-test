@@ -1,8 +1,9 @@
 //Player.h
 #pragma once
 #include "Entity.h"
-#include <sfml/Graphics.hpp>
+#include <SFML/Graphics.hpp>
 #include "Game.h"
+#include <algorithm>
 
 class Player :
     public Entity
@@ -23,16 +24,9 @@ public:
         auto& physics = Physics::getInstance();
 
         velocity = physics.applyGravity(velocity, deltatime, gravity);
+        velocity.y = std::min(velocity.y, 900.f);
 
         velocity = physics.MaxSpeed(velocity, maxspeed);
-
-        if (!movingX) velocity = physics.friction(velocity, friction);
-
-        pos += velocity * deltatime;
-
-        std::cout << "position.y " << pos.y << std::endl;
-
-        shape->setPosition(pos);
 
         movingX = false;
     }
@@ -49,16 +43,10 @@ public:
         (void)deltatime;
 
         auto& physics = Physics::getInstance();
-        if (input.AKeyPressed()) 
-        {
-            velocity = physics.moveX(velocity, -speed);
-            movingX = true;
-        }
-        if (input.DKeyPressed()) 
-        {
-            velocity = physics.moveX(velocity, speed);
-            movingX = true;
-        }
+        maxspeed = input.ShiftKeyPressed() ? 500.f : 200.f;
+        const int direction = static_cast<int>(input.DKeyPressed()) - static_cast<int>(input.AKeyPressed());
+        velocity.x = direction * maxspeed;
+        movingX = direction != 0;
 
         if (input.SpaceKeyPressed() && onGround == true)
         {
@@ -66,16 +54,6 @@ public:
             onGround = false;
 
         }
-        if (input.ShiftKeyPressed()) 
-        {
-            maxspeed = 500.f;
-        }
-        else
-        {
-            maxspeed = 200.f;
-        }
-
-
     }
 private:
 };

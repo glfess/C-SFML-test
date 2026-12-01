@@ -3,7 +3,7 @@ project(SFML-Test VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $(CMAKE_BINARY_DIR)/bin)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 include(FetchContent)
 
@@ -17,8 +17,8 @@ FetchContent_Declare(SFML
 
 FetchContent_MakeAvailable(SFML)
 
-file(GLOB_RECURSE SOURCES source/*.cpp)
-file(GLOB_RECURSE HEADERS source/Include/*.h source/Include/*.hpp)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS source/*.cpp)
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS source/Include/*.h source/Include/*.hpp)
 
 add_executable(SFML-Test ${SOURCES} ${HEADERS})
 
@@ -35,7 +35,6 @@ else()
 endif()
 
 target_include_directories(SFML-Test PRIVATE 
-    ${SFML_INCLUDE_DIR}
     source/Include
 )
 
@@ -46,4 +45,5 @@ add_custom_command(TARGET SFML-Test POST_BUILD
 )
 
 install(TARGETS SFML-Test DESTINATION bin)
+install(DIRECTORY resources/ DESTINATION bin/resources)
 install(DIRECTORY source/Include/ DESTINATION include)

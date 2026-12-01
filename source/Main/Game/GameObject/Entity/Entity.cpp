@@ -1,51 +1,33 @@
-﻿#include "Entity.h"
-#include "Ground.h"
-#include "Obstacle.h"
+#include "Entity.h"
 
-
-void Entity::resolveCollision(const std::vector<std::shared_ptr<GameObject>>& objects, float dt)
+void Entity::resolveCollision(const std::vector<GameObject*>& objects, float dt)
 {
-    auto& physics = Physics::getInstance();
+    onGround = false;
 
-    onGround = false; // сброс флага перед обновлением
+    const auto moveAxis = [&](bool horizontal) {
+        const float delta = (horizontal ? velocity.x : velocity.y) * dt;
+        if (delta == 0.f) return;
+        if (horizontal) pos.x += delta;
+        else pos.y += delta;
+        shape->setPosition(pos);
 
-    // Движение по X
-    pos.x += velocity.x * dt;
-    shape->setPosition(pos);
+        for (const GameObject* other : objects) {
+            if (!other->getCollidable() || !other->getEnable()) continue;
+            const auto intersection = getBounds().findIntersection(other->getBounds());
+            if (!intersection) continue;
 
-    for (auto& other : objects)
-    {
-        if (this == other.get()) continue;
-
-        sf::Vector2f correction;
-        if (physics.computeCollision(getBounds(), other->getBounds(), velocity, correction))
-        {
-            pos.x += correction.x;
-            velocity.x = 0.f;
-            shape->setPosition(pos);
-        }
-    }
-
-    // Движение по Y
-    pos.y += velocity.y * dt;
-    shape->setPosition(pos);
-
-    for (auto& other : objects)
-    {
-        if (this == other.get()) continue;
-
-        sf::Vector2f correction;
-        if (physics.computeCollision(getBounds(), other->getBounds(), velocity, correction))
-        {
-            pos.y += correction.y;
-            velocity.y = 0.f;
-            shape->setPosition(pos);
-
-            // Если корректировка вверх (стали на объект) и объект твердый
-            if (correction.y < 0.f && other->getCollidable()) {
-                onGround = true;
+            if (horizontal) {
+                pos.x += delta >= 0.f ? -intersection->size.x : intersection->size.x;
+                velocity.x = 0.f;
+            } else {
+                pos.y += delta >= 0.f ? -intersection->size.y : intersection->size.y;
+                if (delta >= 0.f) onGround = true;
+                velocity.y = 0.f;
             }
+            shape->setPosition(pos);
         }
-    }
-}
+    };
 
+    moveAxis(true);
+    moveAxis(false);
+}

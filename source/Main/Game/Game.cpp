@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include "Input.h"
+#include <algorithm>
 
 void Game::gameLoad() {
     sf::RenderWindow window(sf::VideoMode({ 1024u, 768u }), "2-d platform");
@@ -18,7 +19,7 @@ void Game::gameLoad() {
     testlevel.loadLevel();
     while (window.isOpen())
     {
-        deltatime = 0.016f;
+        deltatime = std::min(clock.restart().asSeconds(), 0.05f);
         while (const std::optional event = window.pollEvent())
         {
             if (event->is<sf::Event::Closed>())

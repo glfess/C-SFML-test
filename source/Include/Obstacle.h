@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-#include <sfml/Graphics.hpp>
+#include <SFML/Graphics.hpp>
 #include "Game.h"
 #include <vector>
 

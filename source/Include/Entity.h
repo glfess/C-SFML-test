@@ -40,11 +40,11 @@ public:
     int getHealth() const { return health; };
     void setHealth(int setHealth) { health = setHealth; };
 
-    void resolveCollision(const std::vector<std::shared_ptr<GameObject>>& objects,
+    void resolveCollision(const std::vector<GameObject*>& objects,
         float dt);
 
 protected:
-    sf::Vector2f velocity;
+    sf::Vector2f velocity{};
     float speed;
     float jumpStrength;
     float maxspeed;

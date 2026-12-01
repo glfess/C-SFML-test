@@ -1,48 +1,27 @@
 #pragma once
-#include <iostream>
 #include <SFML/Graphics.hpp>
+#include <stdexcept>
 
-class Game
-{
+class Game {
 public:
+    void gameLoad();
+    void loadTexture() {
+        if (!playerTexture.loadFromFile("resources/playerSprite.png"))
+            throw std::runtime_error("Failed to load playerSprite.png");
+        if (!groundTexture.loadFromFile("resources/groundSprite.png"))
+            throw std::runtime_error("Failed to load groundSprite.png");
+        if (!obstacleTexture.loadFromFile("resources/boxSprite.png"))
+            throw std::runtime_error("Failed to load boxSprite.png");
+    }
 
-	void gameLoad();
-
-	void loadTexture() {
-        if (!PlayerSprite.loadFromFile("resources/playerSprite.png"))
-        {
-            std::cerr << "не удалось загрузить спрайт игрока";
-            std::cout << "Нажмите Enter для выхода...";
-            std::cin.get();
-            exit(-1);
-        }
-
-        if (!GroundSprite.loadFromFile("resources/groundSprite.png"))
-        {
-            std::cerr << "не удалось загрузить спрайт земли";
-            std::cout << "Нажмите Enter для выхода...";
-            std::cin.get();
-            exit(-1);
-        }
-
-        if (!ObstacleSprite.loadFromFile("resources/boxSprite.png"))
-        {
-            std::cerr << "не удалось загрузить спрайт препятствия";
-            std::cout << "Нажмите Enter для выхода...";
-            std::cin.get();
-            exit(-1);
-        }
-	}
-
-    const sf::Texture& getPlayerSprite() { return PlayerSprite; }
-    const sf::Texture& getGroundSprite() { return GroundSprite; }
-    const sf::Texture& getObstacleSprite() { return ObstacleSprite; }
+    const sf::Texture& getPlayerSprite() const { return playerTexture; }
+    const sf::Texture& getGroundSprite() const { return groundTexture; }
+    const sf::Texture& getObstacleSprite() const { return obstacleTexture; }
 
 private:
-    sf::Texture PlayerSprite;
-    sf::Texture GroundSprite;
-    sf::Texture ObstacleSprite;
+    sf::Texture playerTexture;
+    sf::Texture groundTexture;
+    sf::Texture obstacleTexture;
     sf::Clock clock;
-    float deltatime;
+    float deltatime = 0.f;
 };
-

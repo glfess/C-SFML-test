@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
 #include "Input.h"
+#include <memory>
 
 
 class GameObject
@@ -9,12 +10,13 @@ class GameObject
 public:
 	GameObject(sf::Vector2f position, const sf::Texture* texture = nullptr)
 		: shape(nullptr), pos(position), size({0.f, 0.f}),
-		isVisible(true), isCollidable(true), isEnabled(true) {
+		isVisible(true), isCollidable(true), isEnabled(true), textureRef(texture) {
 		if (texture) setTexture(*texture);
 	}
 
 	virtual void update(float deltatime) = 0;
 	virtual void draw(sf::RenderWindow& window) = 0;
+	virtual ~GameObject() = default;
 
 	sf::Vector2f getCoordinates() const { return pos; }
 	void setCoordinates(sf::Vector2f pos1) { 
@@ -30,9 +32,10 @@ public:
 	bool getEnable() const { return isEnabled; }
 	void setEnable(bool newEnabled) { isEnabled = newEnabled; }
 
-	sf::Vector2f getSize() const { }
+	sf::Vector2f getSize() const { return size; }
 
 	void setTexture(const sf::Texture& texture) { 
+		textureRef = &texture;
 		sf::Vector2u textureSize = texture.getSize();
 		if (!shape) return;
 		shape->setTexture(&texture);
@@ -52,7 +55,6 @@ public:
 			convex->setScale({ static_cast<float>(textureSize.x) / bounds.size.x, static_cast<float>(textureSize.y) / bounds.size.y });
 		}
 	}
-	sf::Texture getSprite() { return GOSprite; }
 
 	void setSize(const sf::Vector2f newSize) {
 		size = newSize;
@@ -77,16 +79,14 @@ public:
 
 
 	}
-	sf::Vector2f getSize() { return size; }
 
 	void setShape(sf::Shape* newShape)
 	{
 		shape.reset(newShape);
 		if (shape)
 		{
-			shape->setPosition(size);
-			if (GOSprite.getSize().x > 0 && GOSprite.getSize().y > 0)
-				shape->setTexture(&GOSprite);
+			shape->setPosition(pos);
+			if (textureRef) shape->setTexture(textureRef);
 			setSize(size);
 		}
 	}
@@ -97,14 +97,14 @@ public:
 
 	sf::FloatRect getBounds() const
 	{
-		return shape->getGlobalBounds();
+		return shape ? shape->getGlobalBounds() : sf::FloatRect{};
 	}
 
 protected:
 	
 	sf::Vector2f size;
 	sf::Vector2f pos;
-	sf::Texture GOSprite;
+	const sf::Texture* textureRef = nullptr;
 	bool isVisible;
 	bool isCollidable = true;
 	bool isEnabled;

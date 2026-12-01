@@ -1,5 +1,5 @@
-#include <sfml/Graphics.hpp>
-#include "Testlevel.h"
+#include <SFML/Graphics.hpp>
+#include "TestLevel.h"
 
 void TestLevel::draw(sf::RenderWindow& window) {
     for (auto& obj : objects) {
@@ -26,7 +26,7 @@ void TestLevel::loadLevel() {
         obs->setShape(new sf::RectangleShape());
         obs->setTexture(obstacleTexture);
         obs->setSize({ 50.f, 50.f });
-        obs->setCoordinates(pos); // устанавливаем текущую позицию
+        obs->setCoordinates(pos); // СѓСЃС‚Р°РЅР°РІР»РёРІР°РµРј С‚РµРєСѓС‰СѓСЋ РїРѕР·РёС†РёСЋ
         objects.push_back(std::move(obs));
     }
 
@@ -43,7 +43,7 @@ void TestLevel::loadLevel() {
 
 void TestLevel::update(float deltatime, const Input& input)
 {
-    // 1. Обработка ввода и обновление состояния объектов
+    // 1. РћР±СЂР°Р±РѕС‚РєР° РІРІРѕРґР° Рё РѕР±РЅРѕРІР»РµРЅРёРµ СЃРѕСЃС‚РѕСЏРЅРёСЏ РѕР±СЉРµРєС‚РѕРІ
     for (auto& obj : objects)
     {
         if (auto player = dynamic_cast<Player*>(obj.get()))
@@ -52,16 +52,16 @@ void TestLevel::update(float deltatime, const Input& input)
         obj->update(deltatime);
     }
 
-    // 2. Проверка коллизий
+    // 2. РџСЂРѕРІРµСЂРєР° РєРѕР»Р»РёР·РёР№
     for (auto& obj : objects)
     {
         if (auto entity = dynamic_cast<Entity*>(obj.get()))
         {
-            // Передаем в resolveCollisions весь список объектов, кроме самого себя
-            std::vector<std::shared_ptr<GameObject>> others;
+            // РџРµСЂРµРґР°РµРј РІ resolveCollisions РІРµСЃСЊ СЃРїРёСЃРѕРє РѕР±СЉРµРєС‚РѕРІ, РєСЂРѕРјРµ СЃР°РјРѕРіРѕ СЃРµР±СЏ
+            std::vector<GameObject*> others;
             for (auto& other : objects)
                 if (other.get() != obj.get())
-                    others.push_back(std::shared_ptr<GameObject>(other.get(), [](GameObject*) {}));
+                    others.push_back(other.get());
 
             entity->resolveCollision(others, deltatime);
         }
